@@ -1,12 +1,11 @@
-from langchain.agents import initialize_agent, AgentType
-from langchain_ollama import ChatOllama
+from langchain.agents import create_agent
 from agent.tools import tools
-from config import LLM
+from template.agent_prompt import retrieval_agent_prompt
+from utils.modelConfig import get_model
 
-llm = ChatOllama(model=LLM, temperature=0)
-agent = initialize_agent(
-    llm=llm,
+model = get_model()
+agent = create_agent(
+    model=model,
     tools=tools,
-    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
-    verbose=True,
+    system_prompt=retrieval_agent_prompt
 )

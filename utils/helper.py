@@ -1,6 +1,8 @@
 from typing import Tuple
 import pandas as pd
 import re
+from langchain_core.messages import ToolMessage, AIMessage
+
 from utils.constants import Platform
 
 def is_low_information(content):
@@ -58,3 +60,15 @@ def extract_details_from_filename(filename) -> Tuple[str, str, str]:
     app_name = f"{company_name} {parts[1]}"
     device = parts[2]
     return company_name, app_name, device
+
+def get_tool_message(messages):
+    return next(
+        msg for msg in reversed(messages)
+        if isinstance(msg, ToolMessage)
+    )
+
+def get_ai_message(messages):
+    return next(
+        msg for msg in reversed(messages)
+        if isinstance(msg, AIMessage)
+    )

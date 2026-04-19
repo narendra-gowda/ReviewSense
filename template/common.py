@@ -13,7 +13,7 @@ Reviews provided may include feedback for both Asda and competitor apps.
 User reviews: {reviews}
 Question: {question}
 
-Provide a clear report as to the product team with rich formatting and emojis to express better.
+Provide a clear report as to the product team with rich formatting.
 """
 
 general_chat = """

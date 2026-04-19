@@ -1,7 +1,8 @@
 MAX_REVIEW_COUNT = 1000
 BATCH_SIZE = 1000
-LLM = "mistral-small3.2"
-EMBEDDING_MODEL = "mxbai-embed-large"
+RETRIEVAL_COUNT = 5
+LLM = "nvidia/nemotron-3-super-120b-a12b:free"
+EMBEDDING_MODEL = "text-embedding-3-small"
 BASE_DB_LOCATION = "./chroma_db/"
 COLLECTION_NAME = "app_reviews"
 APPSTORE_CHROMA_DB_LOCATION = "app_store_reviews"

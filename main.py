@@ -1,15 +1,14 @@
 import asyncio
 from fastapi import FastAPI, HTTPException
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_ollama import OllamaLLM
 from agent.schema import QueryInput
 from agent.setup import agent
-from config import LLM
 from template.common import product_expert, general_chat
+from utils.helper import get_tool_message, get_ai_message
+from utils.modelConfig import get_model
 from vectorstore.retriever_factory import setup_and_initialise_vector_db
 
-model = OllamaLLM(model=LLM, temperature=0)
-
+model = get_model()
 template = product_expert
 prompt = ChatPromptTemplate.from_template(template)
 chain = prompt | model
@@ -34,14 +33,22 @@ async def startup():
         is_ready = False
 
 def run_query(input_data: QueryInput):
-    docs = agent.invoke(input_data.query)
-    if not docs['output']:
-        docs['output'] = 'Sorry, no reviews found'
-    print(docs['output'])
-    if isinstance(docs['output'], bool) and docs['output'] == True:
+    docs = agent.invoke({
+        "messages": [
+            {"role": "user",
+             "content": input_data.query
+             }
+        ]
+    })
+    tool_message = get_tool_message(docs['messages'])
+
+    print('Agent Response = ', docs['messages'])
+    if not tool_message.content:
+        tool_message.content = 'Sorry, no reviews found'
+    if isinstance(tool_message.content, bool) and tool_message.content == True:
         response = chain2.invoke({"question": docs['input']})
     else:
-        response = chain.invoke({"reviews": docs['output'], "question": input_data.query})
+        response = chain.invoke({"reviews": tool_message.content, "question": input_data.query})
     return response
 
 @app.get("/health")
@@ -56,6 +63,6 @@ async def ask(input_data: QueryInput):
     print(f"User query: {input_data}")
     response = run_query(input_data)
     return {
-        "content": response,
+        "content": response.content,
         "role": "assistant"
     }

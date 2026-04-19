@@ -1,13 +1,16 @@
-from config import EMBEDDING_MODEL, BASE_DB_LOCATION, COLLECTION_NAME
+from config import EMBEDDING_MODEL, BASE_DB_LOCATION, COLLECTION_NAME, RETRIEVAL_COUNT
 from vectorstore.document_creator import create_documents_from_reviews
 from vectorstore.retriever_config import get_retriever_args
 from utils.vector_store_utils import batch_insert
-from langchain_ollama import OllamaEmbeddings
+from langchain_openai import OpenAIEmbeddings
 from utils.logger import setup_logger
 from utils.constants import Platform
 from langchain_chroma import Chroma
 from typing import Optional
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 logger = setup_logger(__name__)
 
@@ -24,7 +27,7 @@ def get_retriever(
         raise ValueError(f'Platform must be an instance of Platform, received {platform}')
 
     collection_name = f"{platform.value}_{collection}"
-    embeddings = OllamaEmbeddings(model=EMBEDDING_MODEL)
+    embeddings = OpenAIEmbeddings(model=EMBEDDING_MODEL, api_key=os.environ.get("OPENAI_API_KEY"))
     db_location = BASE_DB_LOCATION+db_name
     add_documents = force_insert or not os.path.exists(db_location)
 
@@ -62,6 +65,6 @@ def get_cached_vector_store(platform: Platform):
 def get_cached_retriever_with_filters(platform: Platform, filter_params):
     vector_store = get_cached_vector_store(platform)
     retriever = vector_store.as_retriever(
-        search_kwargs={"k": 25, "filter": filter_params}
+        search_kwargs={"k": RETRIEVAL_COUNT, "filter": filter_params}
     )
     return retriever

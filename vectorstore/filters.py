@@ -1,9 +1,7 @@
 import logging
-
 from utils.dateTime import get_date_range_from_natural_language
 from typing import List, Tuple, Dict
 from utils.constants import Platform
-import ast
 
 
 def get_source(platform: Platform):
@@ -34,7 +32,7 @@ def get_app_name_filter(app_name):
         return {"app_name": {"$eq": app_name}}
 
 def get_filter_params(data, platform: Platform) -> Tuple[Dict, str]:
-    input_data = ast.literal_eval(data)
+    input_data = data
     sentiment = input_data.get("sentiment") or None
     app_name = input_data.get("app_name") or None
     query = input_data.get("query", '')
@@ -43,6 +41,7 @@ def get_filter_params(data, platform: Platform) -> Tuple[Dict, str]:
     timeframe = input_data.get("timeframe") or None
     rating = input_data.get("rating") or None
     store_number = input_data.get("store_number") or None
+    company_name = input_data.get("company_name") or None
 
     start_date, end_date = get_date_range_from_natural_language(timeframe)
     logging.log(start_date, end_date)
@@ -64,5 +63,7 @@ def get_filter_params(data, platform: Platform) -> Tuple[Dict, str]:
         filter_params["$and"].append({"app_name": {"$eq": 'Asda Scan & Go'}})
     if platform == Platform.INSTORE and store_number:
         filter_params["$and"].append(store_filter(store_number))
+    if isinstance(company_name, str):
+        filter_params["$and"].append({"company_name": {"$eq": company_name}})
 
     return filter_params, query
